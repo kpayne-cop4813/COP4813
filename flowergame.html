@@ -1,171 +1,298 @@
-
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Flower Game</title>
+    <title>Grow a Flower</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <style>
-        body {
-            font-family: Arial;
-            text-align: center;
-            background-color: #f7f7f8;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        #content {
-            margin: 20px auto;
-            width: 850px;
-        }
+body {
+    font-family: Arial;
+    text-align: center;
+    background-color: #f7f7f8;
+    margin: 0;
+    padding: 8px;
+}
 
-        #cardPile, #cardSlots {
-            width: 800px;
-            min-height: 150px;
-            padding: 15px;
-            margin: 20px auto;
-            border: 2px solid black;
-            background-color: #f5f5f5;
-        }
+h1 { margin: 5px; }
+p { margin: 5px; }
 
-        .flower, .name {
-            display: inline-block;
-            width: 130px;
-            height: 140px;
-            margin: 8px;
-            padding: 5px;
-            border: 2px solid #999;
-            background-color: white;
-            vertical-align: top;
-        }
+#content {
+    margin: 8px auto;
+    width: 100%;
+    max-width: 950px;
+}
 
-        .flower img {
-            width: 120px;
-            height: 120px;
-            object-fit: cover;
-        }
-
-        .name {
-            line-height: 140px;
-            font-weight: bold;
-        }
-
-        .correct {
-            background-color: lightgreen;
-        }
-
-        button {
-            padding: 10px 20px;
-            cursor: pointer;
-        }
+#gameInfo {
+    display: flex;
+    justify-content: space-around;
+    background: #e9e9e9;
+    padding: 8px;
+    margin: 8px auto;
+    max-width: 950px;
+    font-weight: bold;
+    border: 1px solid #aaa;
+}
 
 
 
-        #garden {
-            position: relative;
-            width: 500px;
-            max-width: 95%;
-            height: 280px;
-            margin: 20px auto;
-            overflow: hidden;
-            background-color: #e5f0df;
-            border: 2px solid #a4b996;
-            border-radius: 8px;
-        }
+#garden {
+    position: relative;
+    width: 700px;
+    max-width: 98%;
+    height: 220px;
+    margin: 10px auto;
+    overflow: hidden;
+    background-color: #e5f0df;
+    border: 2px solid #a4b996;
+    border-radius: 8px;
+}
 
-        #ground {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            height: 65px;
-            background-color: #8b6745;
-            border-top: 5px solid #6c914e;
-        }
+.plant {
+    position: absolute;
+    bottom: 45px;
+    width: 100px;
+    height: 165px;
+}
+
+.stem {
+    position: absolute;
+    bottom: 0;
+    left: 45px;
+    width: 10px;
+    height: 0;
+    background-color: green;
+    transition: height 1s;
+}
+
+.leaves {
+    display: none;
+}
+
+.leaf {
+    position: absolute;
+    width: 35px;
+    height: 18px;
+    background-color: green;
+    border-radius: 100% 0;
+    bottom: 45px;
+}
+
+.leftLeaf {
+    left: 12px;
+    transform: rotate(20deg);
+}
+
+.rightLeaf {
+    left: 45px;
+    transform: rotate(70deg);
+}
+
+.bloom {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    width: 80px;
+    height: 80px;
+    transform: scale(0);
+    transition: transform 1s;
+}
+
+.petal {
+    position: absolute;
+    width: 30px;
+    height: 40px;
+    background-color: pink;
+    border-radius: 50%;
+    top: 20px;
+    left: 25px;
+}
+
+.petal1 { transform: translateY(-22px); }
+.petal2 { transform: rotate(72deg) translateY(-22px); }
+.petal3 { transform: rotate(144deg) translateY(-22px); }
+.petal4 { transform: rotate(216deg) translateY(-22px); }
+.petal5 { transform: rotate(288deg) translateY(-22px); }
+
+.center {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    background-color: yellow;
+    border-radius: 50%;
+    top: 27px;
+    left: 27px;
+    display: none;
+}
+
+.grass {
+    position: absolute;
+    bottom: 65px;
+    width: 4px;
+    height: 15px;
+    background-color: #568b43;
+    border-radius: 5px;
+}
+
+.grass1 { left: 50px; transform: rotate(-20deg); }
+.grass2 { left: 80px; height: 20px; }
+.grass3 { right: 65px; transform: rotate(20deg); }
+.grass4 { right: 100px; height: 18px; }
+
+#ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 65px;
+    background-color: #8b6745;
+    border-top: 5px solid #6c914e;
+    z-index: 2;
+}
 
 
 
-        #stem {
-            position: absolute;
-            bottom: 55px;
-            left: 120px;
-            width: 10px;
-            height: 0;
-            background-color: green;
-            transition: height 1s;
-        }
+.gameArea {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
 
-        #leaves {
-            display: none;
-        }
+#cardPile, #cardSlots {
+    width: 100%;
+    min-height: 115px;
+    padding: 8px;
+    margin: 5px auto;
+    border: 2px solid black;
+    background-color: #f5f5f5;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    align-content: start;
+}
 
-        .leaf {
-            position: absolute;
-            width: 35px;
-            height: 18px;
-            background-color: green;
-            border-radius: 100% 0;
-            bottom: 95px;
-        }
+.flower, .name {
+    min-width: 0;
+    height: 95px;
+    padding: 4px;
+    border: 2px solid #999;
+    background-color: white;
+}
 
-        .leftLeaf {
-            left: 90px;
-            transform: rotate(20deg);
-        }
+.flower {
+    cursor: grab;
+}
 
-        .rightLeaf {
-            left: 125px;
-            transform: rotate(70deg);
-        }
+.flower img {
+    display: block;
+    width: 100%;
+    height: 82px;
+    object-fit: cover;
+    pointer-events: none;
+}
 
-        #bloom {
-            position: absolute;
-            top: 20px;
-            left: 85px;
-            width: 80px;
-            height: 80px;
-            transform: scale(0);
-            transition: transform 1s;
-        }
+.name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 13px;
+}
 
-        .petal {
-            position: absolute;
-            width: 30px;
-            height: 40px;
-            background-color: pink;
-            border-radius: 50%;
-            top: 20px;
-            left: 25px;
-        }
+.name.drag-over {
+    background-color: #e5f0df;
+    border: 3px dashed green;
+}
 
-        .petal1 { transform: translateY(-22px); }
-        .petal2 { transform: rotate(72deg) translateY(-22px); }
-        .petal3 { transform: rotate(144deg) translateY(-22px); }
-        .petal4 { transform: rotate(216deg) translateY(-22px); }
-        .petal5 { transform: rotate(288deg) translateY(-22px); }
+.correct {
+    background-color: lightgreen;
+    border: 2px solid green;
+}
 
-        #center {
-            position: absolute;
-            width: 25px;
-            height: 25px;
-            background-color: yellow;
-            border-radius: 50%;
-            top: 27px;
-            left: 27px;
-            display: none;
-        }
+.correct img {
+    width: 55px;
+    height: 55px;
+    object-fit: cover;
+}
 
-        .grass {
-            position: absolute;
-            bottom: 60px;
-            width: 4px;
-            height: 15px;
-            background-color: #568b43;
-            border-radius: 5px;
-        }
+#message {
+    min-height: 20px;
+    margin: 5px;
+    font-weight: bold;
+}
 
-        .grass1 { left: 50px; transform: rotate(-20deg); }
-        .grass2 { left: 80px; height: 20px; }
-        .grass3 { right: 65px; transform: rotate(20deg); }
-        .grass4 { right: 100px; height: 18px; }
+/* FLOWER FACTS */
 
-    </style>
+#flowerInfo {
+    border: 2px solid #999;
+    background-color: white;
+    padding: 8px;
+    margin: 7px auto;
+    text-align: left;
+    min-height: 65px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+#flowerInfo h3 {
+    text-align: center;
+    margin: 2px;
+}
+
+
+
+#preview {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    color: white;
+    padding: 10px;
+}
+
+#preview img {
+    max-width: 85vw;
+    max-height: 70vh;
+    object-fit: contain;
+    background: white;
+    padding: 5px;
+}
+
+button {
+    padding: 8px 18px;
+    cursor: pointer;
+    margin: 4px;
+}
+
+@media(max-width: 600px) {
+    h1 { font-size: 22px; }
+
+    .gameArea { gap: 5px; }
+
+    #cardPile, #cardSlots {
+        gap: 4px;
+        padding: 4px;
+    }
+
+    .flower, .name {
+        height: 78px;
+        padding: 3px;
+    }
+
+    .flower img { height: 65px; }
+    .name { font-size: 11px; }
+
+    #garden { height: 190px; }
+
+    #gameInfo { font-size: 12px; }
+}
+</style>
 </head>
 
 <body>
@@ -174,79 +301,305 @@
 
 <p>Match each flower picture to its name to grow a flower!</p>
 
-<h3>Flower Growth: <span id="score">0</span> / 5</h3>
+<div id="gameInfo">
+    <span>Round: <span id="round">1</span> / 3</span>
+    <span>Matches: <span id="score">0</span> / 5</span>
+    <span>Total: <span id="total">0</span> / 15</span>
+</div>
 
-
+<h3>Flower Growth</h3>
 
 
 <div id="garden">
-
-    <div id="sky"></div>
 
     <div class="grass grass1"></div>
     <div class="grass grass2"></div>
     <div class="grass grass3"></div>
     <div class="grass grass4"></div>
 
-    <div id="stem"></div>
-
-    <div id="leaves">
-        <div class="leaf leftLeaf"></div>
-        <div class="leaf rightLeaf"></div>
+    <div class="plant" style="left: 8%;">
+        <div class="stem" id="stem0"></div>
+        <div class="leaves" id="leaves0">
+            <div class="leaf leftLeaf"></div>
+            <div class="leaf rightLeaf"></div>
+        </div>
+        <div class="bloom" id="bloom0">
+            <div class="petal petal1"></div>
+            <div class="petal petal2"></div>
+            <div class="petal petal3"></div>
+            <div class="petal petal4"></div>
+            <div class="petal petal5"></div>
+            <div class="center" id="center0"></div>
+        </div>
     </div>
 
-    <div id="bloom">
-        <div class="petal petal1"></div>
-        <div class="petal petal2"></div>
-        <div class="petal petal3"></div>
-        <div class="petal petal4"></div>
-        <div class="petal petal5"></div>
-        <div id="center"></div>
+    <div class="plant" style="left: 40%;">
+        <div class="stem" id="stem1"></div>
+        <div class="leaves" id="leaves1">
+            <div class="leaf leftLeaf"></div>
+            <div class="leaf rightLeaf"></div>
+        </div>
+        <div class="bloom" id="bloom1">
+            <div class="petal petal1"></div>
+            <div class="petal petal2"></div>
+            <div class="petal petal3"></div>
+            <div class="petal petal4"></div>
+            <div class="petal petal5"></div>
+            <div class="center" id="center1"></div>
+        </div>
+    </div>
+
+    <div class="plant" style="left: 72%;">
+        <div class="stem" id="stem2"></div>
+        <div class="leaves" id="leaves2">
+            <div class="leaf leftLeaf"></div>
+            <div class="leaf rightLeaf"></div>
+        </div>
+        <div class="bloom" id="bloom2">
+            <div class="petal petal1"></div>
+            <div class="petal petal2"></div>
+            <div class="petal petal3"></div>
+            <div class="petal petal4"></div>
+            <div class="petal petal5"></div>
+            <div class="center" id="center2"></div>
+        </div>
     </div>
 
     <div id="ground"></div>
 
 </div>
 
-<h3>Flower Pictures</h3>
-
 <div id="content">
 
-    <div id="cardPile"></div>
+    <div class="gameArea">
 
-    <h3>Match the Flower Names</h3>
+        <div>
+            <h3>Flower Pictures</h3>
+            <div id="cardPile"></div>
+        </div>
 
-    <div id="cardSlots"></div>
+        <div>
+            <h3>Match the Flower Names</h3>
+            <div id="cardSlots"></div>
+        </div>
 
-    <h2 id="message"></h2>
+    </div>
+
+    <h3 id="message">
+        Drag each flower picture to its matching name!
+    </h3>
+
+    <div id="flowerInfo">
+        <h3>Flower Facts</h3>
+        <div id="factText">
+            Learn where flowers grow and what characteristics they have!
+        </div>
+    </div>
+
+    <button id="nextRound" onclick="nextRound()" style="display:none">
+        Next Round
+    </button>
 
     <button onclick="init()">Play Again</button>
 
 </div>
 
+
+
+<div id="preview" onclick="closePreview()">
+    <h2 id="previewName"></h2>
+    <img id="previewImage" src="" alt="Large flower picture">
+    <p>Click anywhere to close</p>
+</div>
+
 <script>
 
-var flowers = [
-    { number: 1, name: "Rose", image: "rose.jpg" },
-    { number: 2, name: "Sunflower", image: "sun.jpg" },
-    { number: 3, name: "Morning Glory", image: "mg.jpg" },
-    { number: 4, name: "Milkweed", image: "milk.jpg" },
-    { number: 5, name: "Passionflower", image: "pf.jpg" }
+
+
+var flowerRounds = [
+
+
+
+    [
+        {
+            number: 1,
+            name: "Rose",
+            image: "rose.jpg",
+            habitat: "temperate regions of the Northern Hemisphere.",
+            features: "roses can range in color and have a fragrance"
+        },
+        {
+            number: 2,
+            name: "Sunflower",
+            image: "sun.jpg",
+            habitat: "Native to North America",
+            features: "They have large yellow petals and a dark center containing seeds."
+        },
+        {
+            number: 3,
+            name: "Morning Glory",
+            image: "mg.jpg",
+            habitat: "Morning glories grow in warm climates",
+            features: "They have trumpet-shaped flowers that commonly open in the morning."
+        },
+        {
+            number: 4,
+            name: "Milkweed",
+            image: "milk.jpg",
+            habitat: "Milkweed grows in meadows, fields, and sunny open spaces.",
+            features: "It provides food for monarch caterpillars."
+        },
+        {
+            number: 5,
+            name: "Passionflower",
+            image: "pf.jpg",
+            habitat: "Passionflowers grow in tropical and subtropical regions.",
+            features: "They are climbing vines with unusual flowers and most species have round or elongated fruit."
+        }
+    ],
+
+
+    [
+        {
+            number: 1,
+            name: "Tulip",
+            image: "tulip.jpg",
+            habitat: "Tulips are commonly grown in gardens and fields in temperate regions.",
+            features: "They grow from underground bulbs."
+        },
+        {
+            number: 2,
+            name: "Daisy",
+            image: "daisy.jpg",
+            habitat: "Daisies grow in well drained habitats such as meadows, grasslands, and gardens.",
+            features: "They usflower almost year-round."
+        },
+        {
+            number: 3,
+            name: "Daffodil",
+            image: "daffodil.jpg",
+            habitat: "Daffodils grow in gardens, fields, and woodland edges, especially in temperate climates.",
+            features: "They have trumpet-shaped centers and typically yellow."
+        },
+        {
+            number: 4,
+            name: "Lavender",
+            image: "lavender.jpg",
+            habitat: "Lavender grows well in sunny, dry, sandy soil, especially Mediterranean climates.",
+            features: "It has purple flower spikes and fragrant leaves."
+        },
+        {
+            number: 5,
+            name: "Hibiscus",
+            image: "hibiscus.jpg",
+            habitat: "Hibiscus grows in tropical and warm subtropical regions with well drained soil .",
+            features: "It has large colorful petals and a long central flower structure."
+        }
+    ],
+
+
+
+    [
+        {
+            number: 1,
+            name: "Marigold",
+            image: "marigold.jpg",
+            habitat: "Marigolds are native to sunny, seasonally dry habitats.",
+            features: "They have bright orange or yellow flowers and a distinctive scent."
+        },
+        {
+            number: 2,
+            name: "Poppy",
+            image: "poppy.jpg",
+            habitat: "Poppies grow in meadows, fields, and open sunny areas.",
+            features: "Poppies seeds can remain dormant in soil for years, germinating when conditions are favorable."
+        },
+        {
+            number: 3,
+            name: "Zinnia",
+            image: "zinnia.jpg",
+            habitat: "Zinnias grow in gardens and found across the dry scrublands and open grasslands.",
+            features: "They have bright, layered petals and attract butterflies."
+        },
+        {
+            number: 4,
+            name: "Petunia",
+            image: "petunia.jpg",
+            habitat: "Commonly grown in gardens and inhabit sunny, warm, moist South American habitats.",
+            features: "They have trumpet-shaped flowers in many colors."
+        },
+        {
+            number: 5,
+            name: "Lotus",
+            image: "lotus.jpg",
+            habitat: "Lotus grow in warm, shallow, slow moving freshwater environments.",
+            features: "They propagates via rhizomes or seeds."
+        }
+    ]
+
 ];
 
-var correctCards = 0;
+var round = 1;
+var score = 0;
+var total = 0;
+var matched = [];
+
+
+
+function shuffle(array) {
+    return [...array].sort(function() {
+        return Math.random() - 0.5;
+    });
+}
+
+
 
 function init() {
 
-    correctCards = 0;
+    round = 1;
+    total = 0;
 
-    document.getElementById("score").innerHTML = 0;
-    document.getElementById("message").innerHTML = "";
+    resetGarden();
+    startRound();
 
-    document.getElementById("stem").style.height = "0";
-    document.getElementById("leaves").style.display = "none";
-    document.getElementById("bloom").style.transform = "scale(0)";
-    document.getElementById("center").style.display = "none";
+}
+
+
+
+function resetGarden() {
+
+    for (var i = 0; i < 3; i++) {
+
+        document.getElementById("stem" + i).style.height = "0";
+
+        document.getElementById("leaves" + i).style.display = "none";
+
+        document.getElementById("bloom" + i).style.transform = "scale(0)";
+
+        document.getElementById("center" + i).style.display = "none";
+
+    }
+
+}
+
+
+
+function startRound() {
+
+    score = 0;
+    matched = [];
+
+    document.getElementById("round").textContent = round;
+    document.getElementById("score").textContent = score;
+    document.getElementById("total").textContent = total;
+
+    document.getElementById("message").textContent =
+        "Drag each flower picture to its matching name.";
+
+    document.getElementById("nextRound").style.display = "none";
+
+    document.getElementById("factText").textContent =
+        "Match a flower to discover where it grows and its characteristics!";
 
     var pile = document.getElementById("cardPile");
     var slots = document.getElementById("cardSlots");
@@ -256,69 +609,11 @@ function init() {
 
 
 
-    var shuffledNames = [...flowers].sort(function() {
-        return Math.random() - 0.5;
-    });
-
-    shuffledNames.forEach(function(flower) {
-
-        var slot = document.createElement("div");
-
-        slot.className = "name";
-        slot.dataset.number = flower.number;
-        slot.innerHTML = flower.name;
-
-        slot.ondragover = function(event) {
-            event.preventDefault();
-        };
-
-        slot.ondrop = function(event) {
-
-            event.preventDefault();
-
-            var cardNumber = event.dataTransfer.getData("text");
-            var card = document.getElementById(cardNumber);
-
-            if (!card || card.dataset.number !== slot.dataset.number) {
-                document.getElementById("message").innerHTML =
-                    "Try again!";
-                return;
-            }
-
-            slot.innerHTML = "";
-            slot.appendChild(card);
-
-            slot.classList.add("correct");
-
-            card.draggable = false;
-            slot.ondrop = null;
-
-            correctCards++;
-
-            document.getElementById("score").innerHTML = correctCards;
-            document.getElementById("message").innerHTML =
-                "Correct match!";
-
-            growFlower();
-
-            if (correctCards === flowers.length) {
-                document.getElementById("message").innerHTML =
-                    "Congratulations! Your flower has grown!";
-            }
-
-        };
-
-        slots.appendChild(slot);
-
-    });
+    var currentFlowers = flowerRounds[round - 1];
 
 
 
-    var shuffledFlowers = [...flowers].sort(function() {
-        return Math.random() - 0.5;
-    });
-
-    shuffledFlowers.forEach(function(flower) {
+    shuffle(currentFlowers).forEach(function(flower) {
 
         var card = document.createElement("div");
 
@@ -332,13 +627,120 @@ function init() {
         img.src = flower.image;
         img.alt = flower.name;
 
+        img.onerror = function() {
+            img.alt = "Image not found: " + flower.image;
+        };
+
         card.appendChild(img);
 
         card.ondragstart = function(event) {
-            event.dataTransfer.setData("text", card.id);
+
+            event.dataTransfer.setData("text/plain", card.id);
+            event.dataTransfer.effectAllowed = "move";
+
+        };
+
+        card.onclick = function() {
+            showPreview(flower);
         };
 
         pile.appendChild(card);
+
+    });
+
+
+
+    shuffle(currentFlowers).forEach(function(flower) {
+
+        var slot = document.createElement("div");
+
+        slot.className = "name";
+        slot.dataset.number = flower.number;
+        slot.textContent = flower.name;
+
+        slot.ondragover = function(event) {
+
+            event.preventDefault();
+
+            event.dataTransfer.dropEffect = "move";
+
+            slot.classList.add("drag-over");
+
+        };
+
+        slot.ondragleave = function() {
+
+            slot.classList.remove("drag-over");
+
+        };
+
+        slot.ondrop = function(event) {
+
+            event.preventDefault();
+
+            slot.classList.remove("drag-over");
+
+            var cardId = event.dataTransfer.getData("text/plain");
+
+            var card = document.getElementById(cardId);
+
+            if (!card) return;
+
+            var number = Number(card.dataset.number);
+
+            if (matched.includes(number)) return;
+
+            if (number !== Number(slot.dataset.number)) {
+
+                document.getElementById("message").textContent =
+                    "Try again!";
+
+                return;
+
+            }
+
+
+
+            matched.push(number);
+
+            score++;
+            total++;
+
+            document.getElementById("score").textContent = score;
+            document.getElementById("total").textContent = total;
+
+            slot.innerHTML = "";
+            slot.appendChild(card);
+
+            slot.classList.add("correct");
+
+            card.draggable = false;
+            card.onclick = null;
+
+
+
+            growFlower();
+
+
+
+            document.getElementById("factText").innerHTML =
+
+                "<strong>" + flower.name + "</strong><br>" +
+
+                "<strong>Where it grows:</strong> " +
+                flower.habitat + "<br>" +
+
+                "<strong>Characteristics:</strong> " +
+                flower.features;
+
+            document.getElementById("message").textContent =
+                "Correct match! Your flower is growing!";
+
+            checkRoundComplete();
+
+        };
+
+        slots.appendChild(slot);
 
     });
 
@@ -348,28 +750,115 @@ function init() {
 
 function growFlower() {
 
-    if (correctCards >= 1) {
-        document.getElementById("stem").style.height = "120px";
+    var index = round - 1;
+
+
+    if (score >= 1) {
+
+        document.getElementById("stem" + index).style.height = "35px";
+
     }
 
-    if (correctCards >= 2) {
-        document.getElementById("leaves").style.display = "block";
+
+    if (score >= 2) {
+
+        document.getElementById("stem" + index).style.height = "55px";
+
     }
 
-    if (correctCards >= 3) {
-        document.getElementById("bloom").style.transform = "scale(0.7)";
+ 
+    if (score >= 3) {
+
+        document.getElementById("stem" + index).style.height = "75px";
+
+        document.getElementById("leaves" + index).style.display = "block";
+
     }
 
-    if (correctCards >= 4) {
-        document.getElementById("bloom").style.transform = "scale(1)";
+
+    if (score >= 4) {
+
+        document.getElementById("bloom" + index).style.transform = "scale(1)";
+
     }
 
-    if (correctCards >= 5) {
-        document.getElementById("center").style.display = "block";
+
+    if (score >= 5) {
+
+        document.getElementById("center" + index).style.display = "block";
+
     }
 
 }
 
+
+
+function checkRoundComplete() {
+
+    if (score === 5) {
+
+        if (round < 3) {
+
+            document.getElementById("message").textContent =
+                "Wonderful! You grew your flower! Get ready for the next one!";
+
+            document.getElementById("nextRound").style.display =
+                "inline-block";
+
+        } else {
+
+            document.getElementById("message").textContent =
+                "Congratulations! You grew all three flowers!";
+
+            document.getElementById("factText").innerHTML =
+
+                "<strong>Your garden is complete!</strong><br>" +
+
+                "You matched 15 different flowers, Great job!";
+
+        }
+
+    }
+
+}
+
+
+function nextRound() {
+
+    if (round < 3) {
+
+        round++;
+
+        startRound();
+
+    }
+
+}
+
+
+
+function showPreview(flower) {
+
+    document.getElementById("previewName").textContent = flower.name;
+
+    document.getElementById("previewImage").src = flower.image;
+
+    document.getElementById("preview").style.display = "flex";
+
+}
+
+
+
+function closePreview() {
+
+    document.getElementById("preview").style.display = "none";
+
+}
+
+
 init();
 
 </script>
+
+</body>
+</html>
